@@ -78,6 +78,61 @@ For ultra-compact `135M` (`~250 MB` RAM) edge models, see [**Nio Tiny**](https:/
 
 ---
 
+## 🎯 What Nio Mink Can Do vs. Cannot Do
+
+### Mink (`0.5B + 1.5B`) & Mink S (`0.5B IQ3_XXS`)
+
+| Category | ✅ Can Do (Recommended Use Cases) | ❌ Cannot Do (Use Frontier / `Mink Pro`+ Instead) |
+| :--- | :--- | :--- |
+| **Self-Healing Code Synthesis** | Multi-round `--verify` + `--retries` coding in Python, Rust, Go, TypeScript, and SQL (`75.61%` HumanEval / `79.0%` MBPP on `Mink`, `67.68%` / `70.0%` on `Mink S`) | Large multi-hundred-file repository refactors or greenfield distributed systems architecture |
+| **Bounded 4-Tool Agentic Tasks** | Local file inspection (`read_file`), sandboxed execution (`run_python`), and targeted lookup (`web_search`, `web_fetch`) via `--tools` | Unrestricted autonomous shell/git/deployment agents across multi-service infra |
+| **Instant Episodic Memory (`/teach`)** | Remember project-specific conventions, server IPs, API quirks, and build commands offline in `meerkat_memory.jsonl` | Unbounded long-context (`> 8K`–`32K` token) codebase ingestion in a single prompt |
+| **Domain LoRA Specialization** | Load `~10–20 MB` hot-swappable LoRAs (20+ languages & specialized domains across Waves 1–6) on a `1.32 GB` (`Mink`) or `319 MB` (`Mink S`) base | Zero-shot mastery of obscure proprietary SDKs without `/teach` or a trained LoRA |
+| **Offline Privacy & Footprint** | 100% offline execution on CPU laptops (`~1.8 GB` RAM for `Mink`, `624.1 MB` RAM for `Mink S`) with zero API keys or telemetry | Live real-time web knowledge when `--tools` is disabled |
+
+#### Sample Prompts (`Mink` / `Mink S`)
+**✅ Can Do**
+- `nioxs mink --retries 16 "implement topological sort with cycle detection in Python"` → routes to `1.5B` Builder and self-heals until `--verify` passes
+- `nioxs mink --tools "read Cargo.toml and tell me the package name"` → uses `read_file` in the bounded 4-tool loop
+- `nioxs mink teach "our staging API => https://staging.internal:8443"` → persists instantly in episodic memory for future prompts
+- `nioxs mink-s "write a Python function to parse ISO-8601 dates and compute business days"` → fast `624.1 MB` RAM synthesis + verification
+
+**❌ Cannot Do**
+- `"Refactor our entire 40-file monorepo from Express to Fastify and update all integration tests"` → exceeds single-prompt context & `1.5B` scope
+- `"What is today's latest CVE published an hour ago?"` (without `--tools`) → 100% offline weights have no live web access unless `--tools` is enabled
+
+#### Real-World Use Cases (`Mink` / `Mink S`)
+- **Offline Solo Developer & Air-Gapped Workstations:** Write, test, and auto-repair Python/Rust/Go/TS functions (`--verify --retries 16`) on a laptop without cloud API costs or leaking proprietary code.
+- **Project-Specific Assistant via `/teach`:** Teach Mink your internal ports, CLI flags, SQL schemas, and naming conventions once so it stops repeating the same project mistakes.
+- **Low-RAM Laptops (`Mink S` at `624.1 MB` RAM):** Run a `67.68%` HumanEval coding & verification loop on `2–4 GB` RAM machines or alongside heavy IDEs/containers.
+
+---
+
+### Mink XS (`2× 135M` — Ultra-Fast Edge Companion)
+
+**Mink XS** (`135M` Scout + `135M` Builder, `202 MB` base pods, `~334 MB` active RAM, `~40+ w/s` CPU) with `mink_xs_loras` is designed as a **lightweight edge & memory companion** — not a competitive coding tier (use **`Mink S`** or **`Mink`** for reliable code synthesis).
+
+| Category | ✅ Can Do (Recommended Use Cases) | ❌ Cannot Do (Use `Mink S` / `Mink` Instead) |
+| :--- | :--- | :--- |
+| **Episodic Memory & `/teach`** | Instant recall of taught facts, project IPs, commands, and shortcuts from `meerkat_memory.jsonl` | Complex multi-step reasoning over large retrieved documents |
+| **Quick Chat, Q&A & Light Helpers** | Fast `~40+ w/s` answers, short single-function snippets, and simple CLI/syntax reminders | Multi-file engineering, HumanEval/MBPP algorithms (`10.37%` / `26.0%`), or complex framework code (React hooks, Playwright E2E, multi-stage Dockerfiles) |
+| **Edge & IoT Footprint** | Runs completely offline in `~334 MB` RAM on low-power laptops, ARM64 boards, and containers | Reliable multi-round autonomous `--verify` repair on non-trivial bugs (`135M` capacity ceiling) |
+
+#### Sample Prompts (`Mink XS`)
+**✅ Can Do**
+- `nioxs mink-xs teach "staging db => psql -h 10.0.4.22 -U app"` → instant offline memory storage & recall
+- `nioxs mink-xs "write a quick Python one-liner to flatten a list of lists"` → fast `~40+ w/s` snippet
+- `nioxs mink-xs "what does git rebase --onto do?"` → crisp offline Q&A
+
+**❌ Cannot Do**
+- `"Write a React custom hook useDebounce with TypeScript"` or `"Write a multi-stage Dockerfile for a Rust binary using distroless"` → `135M` capacity often hallucinates or produces empty/stub output (use `nioxs mink-s` or `nioxs mink`)
+
+#### Real-World Use Cases (`Mink XS`)
+- **Ultra-Low-RAM Edge Devices & Containers (`~334 MB` RAM):** Keep a local `/teach` memory bank and fast syntax/CLI helper running where `Mink S` (`624 MB`) or `Mink` (`1.8 GB`) won't fit.
+- **Instant Offline Scratchpad:** Sub-second local Q&A and taught-fact lookup on battery-powered laptops or ARM64 edge nodes.
+
+---
+
 ## 📜 License
 
 - **Nio Mink (`nio-mink`) & Model Weights (`nio-xs-models`):** Licensed under [**Business Source License 1.1 (`BSL 1.1`)**](LICENSE).
